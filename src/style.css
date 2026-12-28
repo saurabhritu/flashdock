@@ -558,19 +558,29 @@ h2 {
   border-color: var(--accent);
 }
 
+/* Primary CTA: Flash firmware */
 .btn-accent {
-  min-height: 46px;
+  min-height: 48px;
   padding: 12px 28px;
   font-size: 0.95rem;
   letter-spacing: 0.012em;
-  background: var(--btn-accent-bg);
+  background: var(--accent);
   color: var(--btn-accent-text);
-  border-color: var(--btn-accent-bg);
+  border-color: var(--accent);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .btn-accent:hover:not(:disabled) {
-  background: var(--btn-accent-hover);
-  border-color: var(--btn-accent-hover);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  box-shadow: 0 4px 6px color-mix(in srgb, var(--accent-strong) 20%, transparent);
+}
+
+/* Disabled state */
+.btn-accent:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 .btn-small {
@@ -602,7 +612,7 @@ h2 {
   align-items: stretch;
   gap: 3px;
   width: 100%;
-  padding: 15px 16px 13px;
+  padding: 14px 12px;
   text-align: left;
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
@@ -612,6 +622,7 @@ h2 {
     border-color 0.15s ease,
     background 0.15s ease,
     box-shadow 0.15s ease;
+  cursor: pointer;
 }
 
 .target-card:hover:not(:disabled) {
@@ -619,15 +630,22 @@ h2 {
   background: var(--hover-surface);
 }
 
+.target-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 9px;
+}
+
 .target-card:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
+/* When target is pressed/selected, more prominent state */
 .target-card[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--target-active-bg);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .target-top {
@@ -663,6 +681,12 @@ h2 {
 .target-card[aria-pressed='true'] .target-title::before {
   border-color: var(--gold);
   background: var(--gold);
+}
+
+/* Subtle dot indicator when target is selected - shows options are revealed */
+.target-card[aria-pressed='true'] .target-title {
+  position: relative;
+  padding-right: 20px;
 }
 
 .target-link {
@@ -718,15 +742,12 @@ h2 {
   border-top: 1px solid var(--border-subtle);
 }
 
+/* Option panels - left collapsed by default,JavaScript handles show/hide */
 .option-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 22px;
-}
-
-.option-panel[data-target-options='nrf-samba'] {
-  justify-content: space-between;
 }
 
 .option-note {
@@ -769,9 +790,16 @@ h2 {
   max-width: 52ch;
 }
 
+/* Base address hint - subtle until needed */
 .field-hint[data-tone='error'] {
   color: var(--danger);
   font-weight: 600;
+}
+
+/* Base address input - always clearly usable, JS controls visibility */
+#fw-base-addr {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .hint {
@@ -1320,6 +1348,13 @@ progress[data-tone='success']::-moz-progress-bar {
   }
 }
 
+/* Progress bar track accent when active */
+.progress-item:focus-within progress::-webkit-progress-value {
+  background: var(--accent);
+  outline: 2px solid var(--focus);
+  outline-offset: -1px;
+}
+
 .banner {
   margin-top: 18px;
   padding: 11px 14px;
@@ -1866,4 +1901,40 @@ body.is-dragging .drop-veil {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Style the help summary for better discoverability */
+.help > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 6px 12px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.help > summary:hover {
+  background: var(--bg-elevated);
+  color: var(--accent-strong);
+}
+
+.help > summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: background 0.15s ease, transform 0.2s ease;
+}
+
+.help[open] > summary::before {
+  background: currentColor;
+  transform: rotate(135deg);
 }
