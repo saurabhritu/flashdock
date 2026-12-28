@@ -1,0 +1,26 @@
+{
+  "name": "flashdock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FlashDock — browser firmware flasher for ESP32, STM32 and nRF boards. No backend, no install: drag & drop or paste a URL and flash over Web Serial / WebUSB.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@espressif/esptool-js": "^0.8.3",
+    "nrf-intel-hex": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/w3c-web-serial": "^1.0.8",
+    "@types/w3c-web-usb": "^1.0.12",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.15"
+  }
+}

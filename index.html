@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FlashDock — flash .bin and .hex firmware to ESP32, STM32 and nRF52 boards straight from your browser. Drag & drop or paste a URL. No install, no backend."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10161c" media="(prefers-color-scheme: dark)" />
+    <title>FlashDock — Browser Firmware Flasher</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B2A3A'/%3E%3Cg transform='translate(16 16)'%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23D46F4F'/%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23F2EBDD' transform='rotate(45)'/%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23F2EBDD' transform='rotate(90)'/%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23F2EBDD' transform='rotate(135)'/%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23F2EBDD' transform='rotate(180)'/%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23F2EBDD' transform='rotate(225)'/%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23F2EBDD' transform='rotate(270)'/%3E%3Cpath d='M0 -4C-3 -7.4 -3 -12 0 -14.4C3 -12 3 -7.4 0 -4Z' fill='%23F2EBDD' transform='rotate(315)'/%3E%3Ccircle r='5.4' fill='%231B2A3A' stroke='%23E4B25A' stroke-width='1.3'/%3E%3Cpath d='M0 -2.9L2.5 0 0 2.9 -2.5 0Z' fill='%23D46F4F'/%3E%3Ccircle r='.95' fill='%23F2EBDD'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <script>
+      // Set the colour scheme before first paint (no flash of the wrong theme).
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('flashdock-theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <main id="main-content" class="layout">
+      <div class="col-main">
+        <!-- ───────────── 01 · Target ───────────── -->
+        <section class="card" aria-labelledby="target-heading">
+          <header class="card-head">
+            <span class="step-index" aria-hidden="true">०१</span>
+            <div>
+              <h2 id="target-heading">Choose target</h2>
+              <p class="card-sub">Pick the bootloader your board speaks over USB — FlashDock selects the right protocol.</p>
+            </div>
+          </header>
+
+          <div class="target-grid" role="group" aria-label="Target family">
+            <button type="button" class="target-card" data-target="esp32" aria-pressed="true">
+              <span class="target-top">
+                <span class="target-title">ESP32</span>
+                <span class="target-link">Web Serial</span>
+              </span>
+              <span class="target-detail">ROM bootloader · ESP32, S2, S3, C3, C6, H2, P4</span>
+              <span class="target-badge" data-target-badge>Checking…</span>
+            </button>
+
+            <button type="button" class="target-card" data-target="stm32-dfu" aria-pressed="false">
+              <span class="target-top">
+                <span class="target-title">STM32 · USB DFU</span>
+                <span class="target-link">WebUSB</span>
+              </span>
+              <span class="target-detail">DfuSe / DFU 1.1 system bootloader</span>
+              <span class="target-badge" data-target-badge>Checking…</span>
+            </button>
+
+            <button type="button" class="target-card" data-target="stm32-serial" aria-pressed="false">
+              <span class="target-top">
+                <span class="target-title">STM32 · UART</span>
+                <span class="target-link">Web Serial</span>
+              </span>
+              <span class="target-detail">AN3155 ROM bootloader · USART1 · 8E1</span>
+              <span class="target-badge" data-target-badge>Checking…</span>
+            </button>
+
+            <button type="button" class="target-card" data-target="nrf-samba" aria-pressed="false">
+              <span class="target-top">
+                <span class="target-title">nRF52 · SAM-BA</span>
+                <span class="target-link">Web Serial</span>
+              </span>
+              <span class="target-detail">Nano 33 BLE / Sense Rev2 Arduino bootloader</span>
+              <span class="target-badge" data-target-badge>Checking…</span>
+            </button>
+          </div>
+
+          <div class="target-options">
+            <div class="option-panel" data-target-options="esp32">
+              <div class="field field-inline">
+                <label for="esp-baud">Upload baud rate</label>
+                <select id="esp-baud">
+                  <option value="921600" selected>921600</option>
+                  <option value="460800">460800</option>
+                  <option value="230400">230400</option>
+                  <option value="115200">115200</option>
+                </select>
+              </div>
+              <label class="check" for="esp-erase-all">
+                <input type="checkbox" id="esp-erase-all" />
+                <span>Erase entire flash first <em>removes NVS &amp; stored data</em></span>
+              </label>
+            </div>
+
+            <div class="option-panel" data-target-options="stm32-dfu" hidden>
+              <label class="check" for="dfu-unfiltered">
+                <input type="checkbox" id="dfu-unfiltered" />
+                <span>Allow non-ST USB VID <em>for custom DFU bootloaders</em></span>
+              </label>
+            </div>
+
+            <div class="option-panel" data-target-options="stm32-serial" hidden>
+              <div class="field field-inline">
+                <label for="serial-baud">Bootloader baud (8E1)</label>
+                <select id="serial-baud">
+                  <option value="57600">57600</option>
+                  <option value="115200" selected>115200</option>
+                  <option value="230400">230400</option>
+                  <option value="460800">460800</option>
+                </select>
+              </div>
+              <label class="check" for="serial-autoboot">
+                <input type="checkbox" id="serial-autoboot" />
+                <span>Auto-boot via DTR/RTS <em>DTR→NRST, RTS→BOOT0</em></span>
+              </label>
+            </div>
+
+            <div class="option-panel" data-target-options="nrf-samba" hidden>
+              <p class="option-note">Fixed at 230400 baud, 8N1 — the Arduino SAM-BA bootloader rate.</p>
+              <button type="button" id="btn-1200-touch" class="btn btn-secondary btn-small">
+                1200-bps touch to enter bootloader
+              </button>
+            </div>
+          </div>
+
+          <details id="target-help" class="help">
+            <summary id="target-help-summary">Bootloader &amp; wiring guide</summary>
+            <div id="target-help-body" class="help-body"></div>
+          </details>
+
+          <div class="connect-row">
+            <div class="btn-row">
+              <button type="button" id="btn-connect" class="btn btn-primary">Connect device</button>
+              <button type="button" id="btn-disconnect" class="btn btn-secondary" disabled>Disconnect</button>
+            </div>
+            <div id="device-status" class="device-status" aria-live="polite">
+              <span class="status-dot" data-state="disconnected" aria-hidden="true"></span>
+              <span id="device-status-text">No device connected</span>
+            </div>
+          </div>
+
+          <dl id="device-meta" class="meta-grid" hidden>
+            <div>
+              <dt>Target</dt>
+              <dd id="meta-label">—</dd>
+            </div>
+            <div>
+              <dt>Link</dt>
+              <dd id="meta-link">—</dd>
+            </div>
+            <div>
+              <dt>Details</dt>
+              <dd id="meta-map">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- ───────────── 02 · Firmware ───────────── -->
+        <section class="card" aria-labelledby="firmware-heading">
+          <header class="card-head">
+            <span class="step-index" aria-hidden="true">०２</span>
+            <div>
+              <h2 id="firmware-heading">Load firmware</h2>
+              <p class="card-sub">Drop a file anywhere on the page, browse, or fetch it from a URL.</p>
+            </div>
+          </header>
+
+          <div
+            id="drop-zone"
+            class="drop-zone"
+            role="button"
+            tabindex="0"
+            aria-label="Choose or drop a .bin or .hex firmware file"
+          >
+            <input type="file" id="fw-file" accept=".bin,.hex,.ihex" hidden />
+            <svg class="drop-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 15V4" />
+              <path d="M7.5 8.2 12 3.7l4.5 4.5" />
+              <path d="M4.5 15.5v2.7c0 1 .8 1.8 1.8 1.8h11.4c1 0 1.8-.8 1.8-1.8v-2.7" />
+            </svg>
+            <p class="drop-title">Drop <code>.bin</code> or <code>.hex</code> here</p>
+            <p class="drop-sub">or <span class="link-look">browse files</span> — the image is read locally and never uploaded</p>
+          </div>
+
+          <div class="url-row">
+            <label for="fw-url" class="visually-hidden">Firmware URL</label>
+            <input
+              type="url"
+              id="fw-url"
+              placeholder="https://example.com/firmware.bin"
+              autocomplete="off"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <button type="button" id="btn-fetch" class="btn btn-secondary">Fetch URL</button>
+          </div>
+
+          <div class="fw-meta">
+            <div class="field field-addr">
+              <label for="fw-base-addr">Base address <span class="hint">— for .bin files</span></label>
+              <input
+                type="text"
+                id="fw-base-addr"
+                value="0x00000000"
+                autocomplete="off"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                inputmode="text"
+              />
+              <p id="fw-base-hint" class="field-hint"></p>
+            </div>
+            <div class="fw-summary-wrap">
+              <span class="field-label">Image</span>
+              <div id="fw-summary" class="fw-summary" aria-live="polite" data-state="empty">No firmware loaded</div>
+              <dl id="fw-detail" class="fw-detail" hidden>
+                <div><dt>Format</dt><dd id="fw-format">—</dd></div>
+                <div><dt>Size</dt><dd id="fw-size">—</dd></div>
+                <div><dt>Segments</dt><dd id="fw-segments">—</dd></div>
+                <div><dt>Range</dt><dd id="fw-range" class="mono">—</dd></div>
+                <div class="fw-sha"><dt>SHA-256</dt><dd id="fw-sha" class="mono">—</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <!-- ───────────── 03 · Flash ───────────── -->
+        <section class="card" aria-labelledby="flash-heading">
+          <header class="card-head">
+            <span class="step-index" aria-hidden="true">०३</span>
+            <div>
+              <h2 id="flash-heading">Flash</h2>
+              <p class="card-sub">Write the image, verify it, and restart the board.</p>
+            </div>
+          </header>
+
+          <div class="flash-row">
+            <div class="flash-options">
+              <div class="check-row">
+                <label class="check" for="opt-verify">
+                  <input type="checkbox" id="opt-verify" checked />
+                  <span id="opt-verify-text">Verify after writing</span>
+                </label>
+                <label class="check" for="opt-reboot">
+                  <input type="checkbox" id="opt-reboot" checked />
+                  <span>Reset &amp; run after flash</span>
+                </label>
+              </div>
+              <p id="flash-note" class="option-note"></p>
+            </div>
+            <button type="button" id="btn-flash" class="btn btn-accent" disabled>Flash firmware</button>
+          </div>
+
+          <div class="progress-stack">
+            <div class="progress-item">
+              <div class="progress-head">
+                <span class="progress-name">Erase</span>
+                <span id="progress-erase-text" class="mono">Idle</span>
+              </div>
+              <progress id="progress-erase" max="100" value="0"></progress>
+            </div>
+            <div class="progress-item">
+              <div class="progress-head">
+                <span class="progress-name">Write &amp; verify</span>
+                <span id="progress-write-text" class="mono">0%</span>
+              </div>
+              <progress id="progress-write" max="100" value="0"></progress>
+            </div>
+          </div>
+
+          <div id="flash-banner" class="banner" role="status" aria-live="polite" hidden></div>
+        </section>
+      </div>
+
+      <!-- ───────────── Console ───────────── -->
+      <aside class="col-console" aria-label="Log console">
+        <section id="console-card" class="console-card">
+          <header class="console-head">
+            <div class="console-title">
+              <span class="console-dot" aria-hidden="true"></span>
+              <h2 id="log-heading">Live console</h2>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="btn-monitor" class="btn btn-console btn-small">Serial monitor</button>
+              <button type="button" id="btn-fullscreen" class="btn btn-console btn-small" aria-pressed="false">
+                <span id="btn-fullscreen-label">Expand</span>
+              </button>
+              <button type="button" id="btn-clear-log" class="btn btn-console btn-small">Clear</button>
+            </div>
+          </header>
+
+          <div id="monitor-bar" class="monitor-bar" hidden>
+            <div class="field field-inline">
+              <label for="monitor-baud">Baud</label>
+              <select id="monitor-baud">
+                <option value="9600">9600</option>
+                <option value="57600">57600</option>
+                <option value="115200" selected>115200</option>
+                <option value="230400">230400</option>
+                <option value="921600">921600</option>
+              </select>
+            </div>
+            <form id="monitor-tx-form" class="monitor-tx">
+              <label for="monitor-tx-input" class="visually-hidden">Send text to the serial port</label>
+              <input
+                type="text"
+                id="monitor-tx-input"
+                placeholder="Send text (appends \r\n)…"
+                autocomplete="off"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+              />
+              <button type="submit" class="btn btn-console btn-small">Send</button>
+            </form>
+          </div>
+
+          <pre
+            id="log-console"
+            class="log-console"
+            role="log"
+            aria-label="Flasher and serial monitor output"
+            tabindex="0"
+          ><code></code></pre>
+        </section>
+      </aside>
+    </main>
+
+    <div class="drop-veil" aria-hidden="true">
+      <div class="drop-veil-inner">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V4" />
+          <path d="M7.5 8.2 12 3.7l4.5 4.5" />
+          <path d="M4.5 15.5v2.7c0 1 .8 1.8 1.8 1.8h11.4c1 0 1.8-.8 1.8-1.8v-2.7" />
+        </svg>
+        <span>Drop firmware to load</span>
+        <span class="drop-veil-sub">.bin or .hex</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
