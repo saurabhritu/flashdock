@@ -33,6 +33,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
       - name: Build
         run: npm run build
 
@@ -40,15 +43,6 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
-
-      - name: Checkout default branch
-        uses: actions/checkout@v4
-
-      - name: Copy dist to root for GitHub Pages
-        run: |
-          cp -r dist/* .
-          rm -rf dist
-          rm -rf node_modules
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
