@@ -1,5 +1,7 @@
 # FlashDock
 
+![FlashDock project preview: Flash firmware from your browser — drop a .bin or Intel HEX and flash ESP32, STM32 and nRF52 boards over Web Serial or WebUSB, with the FlashDock live console](docs/banner.png)
+
 **drag, drop, flash** — a static, backend-free browser firmware flasher for ESP32, STM32 and nRF52 boards.
 
 Drop a `.bin` or Intel HEX file onto the page, preview exactly what will be written, connect your board over **Web Serial** or **WebUSB**, and flash. No install, no accounts, no upload — the firmware is read and written entirely inside your browser.
@@ -131,6 +133,14 @@ No server-side code, environment variables or redirects are required.
 
 ```text
 index.html                    Semantic markup for the whole app
+docs/
+  banner.png                  Wide README banner (1600×520)
+  banner.svg                  SVG source for the README banner
+  social-preview.png          GitHub social preview and og:image (1280×640)
+  social-preview.svg          SVG source for the social preview
+public/
+  CNAME                       Custom domain for GitHub Pages
+  social-preview.png          Social preview served at /social-preview.png
 src/
   main.ts                     App state, events, UI wiring, deep links, serial monitor
   style.css                   Nordic design system (light + dark tokens)
@@ -152,8 +162,10 @@ src/
     theme.ts                  Light/dark theme persistence
   vendor/
     dfu.js, dfuse.js          Vendored WebDFU modules (+ TypeScript declarations)
-  __tests__/                  Vitest suites (57 tests)
+  __tests__/                  Vitest suites (59 tests)
 ```
+
+The README banner lives in `docs/banner.png`. The 1280×640 `docs/social-preview.png` is used as the site's `og:image`/`twitter:image` (served from `public/social-preview.png`) and can be uploaded under GitHub **Settings → General → Social preview** so shared repository links show it too.
 
 All transports implement the same `FlashTransport` interface (`connect`, `flash`, `disconnect`, optional `getPort`) and receive parsed `FlashSegment[]`, which keeps protocol logic independent from file format and UI.
 
