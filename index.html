@@ -283,6 +283,17 @@
           </div>
 
           <div class="fw-meta">
+            <div class="fw-summary-wrap">
+              <span class="field-label">Image</span>
+              <div id="fw-summary" class="fw-summary" aria-live="polite" data-state="empty">No firmware loaded</div>
+              <dl id="fw-detail" class="fw-detail" hidden>
+                <div><dt>Format</dt><dd id="fw-format">—</dd></div>
+                <div><dt>Size</dt><dd id="fw-size">—</dd></div>
+                <div><dt>Segments</dt><dd id="fw-segments">—</dd></div>
+                <div><dt>Range</dt><dd id="fw-range" class="mono">—</dd></div>
+                <div class="fw-sha"><dt>SHA-256</dt><dd id="fw-sha" class="mono">—</dd></div>
+              </dl>
+            </div>
             <div class="field field-addr">
               <label for="fw-base-addr">Base address <span class="hint">— for .bin files</span></label>
               <input
@@ -296,17 +307,6 @@
                 inputmode="text"
               />
               <p id="fw-base-hint" class="field-hint"></p>
-            </div>
-            <div class="fw-summary-wrap">
-              <span class="field-label">Image</span>
-              <div id="fw-summary" class="fw-summary" aria-live="polite" data-state="empty">No firmware loaded</div>
-              <dl id="fw-detail" class="fw-detail" hidden>
-                <div><dt>Format</dt><dd id="fw-format">—</dd></div>
-                <div><dt>Size</dt><dd id="fw-size">—</dd></div>
-                <div><dt>Segments</dt><dd id="fw-segments">—</dd></div>
-                <div><dt>Range</dt><dd id="fw-range" class="mono">—</dd></div>
-                <div class="fw-sha"><dt>SHA-256</dt><dd id="fw-sha" class="mono">—</dd></div>
-              </dl>
             </div>
           </div>
         </section>
@@ -338,7 +338,7 @@
             <button type="button" id="btn-flash" class="btn btn-accent" disabled>Flash firmware</button>
           </div>
 
-          <div class="progress-stack">
+          <div id="progress-stack" class="progress-stack" hidden>
             <div class="progress-item">
               <div class="progress-head">
                 <span class="progress-name">Erase</span>

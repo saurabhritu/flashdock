@@ -125,6 +125,7 @@ const el = {
   flashNote: byId<HTMLParagraphElement>('flash-note'),
   btnFlash: byId<HTMLButtonElement>('btn-flash'),
 
+  progressStack: byId<HTMLDivElement>('progress-stack'),
   progressErase: byId<HTMLProgressElement>('progress-erase'),
   progressEraseText: byId<HTMLSpanElement>('progress-erase-text'),
   progressWrite: byId<HTMLProgressElement>('progress-write'),
@@ -572,6 +573,7 @@ async function disconnectDevice(): Promise<void> {
 }
 
 function resetProgressBars(): void {
+  el.progressStack.hidden = true;
   el.progressErase.value = 0;
   delete el.progressErase.dataset.tone;
   el.progressEraseText.textContent = 'Idle';
@@ -644,6 +646,7 @@ async function runFlash(): Promise<void> {
 
   clearBanner();
   resetProgressBars();
+  el.progressStack.hidden = false;
   state.isBusy = true;
   syncUiLocks();
   const startedAt = performance.now();
