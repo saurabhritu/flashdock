@@ -1439,17 +1439,6 @@ progress[data-tone='success']::-moz-progress-bar {
   box-shadow: var(--shadow-card);
 }
 
-/* A thin block-print band crowns the console. */
-.console-card::before {
-  content: '';
-  flex: none;
-  height: 8px;
-  background-color: var(--plate);
-  background-image: var(--blockprint);
-  background-repeat: repeat-x;
-  background-size: auto 100%;
-}
-
 .console-card :focus-visible {
   outline-color: var(--gold-bright);
 }
