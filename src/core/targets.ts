@@ -46,7 +46,7 @@ const TARGETS: Record<TargetId, TargetDef> = {
     family: 'ESP32',
     name: 'ESP32',
     cardTitle: 'ESP32',
-    cardDetail: 'ROM bootloader · ESP32, S2, S3, C3, C6, H2, P4',
+    cardDetail: 'ESP32, S2, S3, C3, C6, H2, P4',
     link: 'serial',
     linkLabel: 'Web Serial',
     bounds: { min: 0x0, maxEnd: 0x1_0000_0000, label: 'ESP32 flash' },
@@ -54,8 +54,8 @@ const TARGETS: Record<TargetId, TargetDef> = {
     addressHint:
       'Merged factory image → 0x0. App-only .bin → partition offset from your partition table (usually 0x10000).',
     verifyMode: 'always',
-    flashNote: 'esptool-js always checks the MD5 of every written image against flash. “Erase entire flash first” removes NVS and stored data.',
-    helpSummary: 'ESP32 bootloader & wiring guide',
+    flashNote: 'MD5 is checked on every write.',
+    helpSummary: 'Wiring & bootloader guide',
     helpHtml: `
       <p><strong>Before you connect</strong></p>
       <ul>
@@ -66,7 +66,7 @@ const TARGETS: Record<TargetId, TargetDef> = {
       <ol>
         <li>Hold <code>BOOT</code>, tap <code>RESET</code> (or <code>EN</code>), then release <code>BOOT</code>.</li>
         <li>Click <strong>Connect device</strong> again and pick the serial port.</li>
-        <li>Drop the upload baud rate to <code>115200</code> and retry.</li>
+        <li>Drop the baud rate to <code>115200</code> and retry.</li>
       </ol>
       <p><strong>Which image do I need?</strong></p>
       <p>A <em>merged</em> image (bootloader + partition table + app, as produced by <code>esptool merge_bin</code>) flashes at <code>0x0</code>. A bare application <code>.bin</code> must go at its partition offset (often <code>0x10000</code>). An Intel <code>.hex</code> carries its own addresses.</p>
@@ -85,15 +85,15 @@ const TARGETS: Record<TargetId, TargetDef> = {
     family: 'STM32',
     name: 'STM32 · USB DFU',
     cardTitle: 'STM32 · USB DFU',
-    cardDetail: 'System-memory bootloader over WebUSB (DfuSe / DFU 1.1)',
+    cardDetail: 'DfuSe / DFU 1.1',
     link: 'usb',
     linkLabel: 'WebUSB',
     bounds: STM32_BOUNDS,
     defaultBaseAddress: 0x0800_0000,
     addressHint: 'STM32 internal flash starts at 0x08000000 (used for .bin files only).',
     verifyMode: 'optional',
-    flashNote: 'Verify reads back every written byte over DFU. Reset leaves DFU mode and starts the application.',
-    helpSummary: 'DFU bootloader & OS driver guide',
+    flashNote: 'Reset leaves DFU mode and starts the app.',
+    helpSummary: 'DFU mode & driver guide',
     helpHtml: `
       <p><strong>Enter DFU mode (e.g. WeAct BlackPill / STM32F4):</strong></p>
       <ol>
@@ -128,15 +128,15 @@ const TARGETS: Record<TargetId, TargetDef> = {
     family: 'STM32',
     name: 'STM32 · UART',
     cardTitle: 'STM32 · UART',
-    cardDetail: 'AN3155 ROM bootloader over USART1 · 8E1',
+    cardDetail: 'AN3155 · USART1 · 8E1',
     link: 'serial',
     linkLabel: 'Web Serial',
     bounds: STM32_BOUNDS,
     defaultBaseAddress: 0x0800_0000,
     addressHint: 'STM32 internal flash starts at 0x08000000 (used for .bin files only).',
     verifyMode: 'optional',
-    flashNote: 'Verify reads memory back with READ_MEMORY. Reset sends GO to the image start address.',
-    helpSummary: 'AN3155 wiring & bootloader guide',
+    flashNote: 'Reset starts the app from the base address.',
+    helpSummary: 'Wiring & bootloader guide',
     helpHtml: `
       <p><strong>USB-TTL (3.3 V logic) wiring:</strong></p>
       <ul>
@@ -163,7 +163,7 @@ const TARGETS: Record<TargetId, TargetDef> = {
     family: 'nRF52',
     name: 'nRF52 · Arduino SAM-BA',
     cardTitle: 'nRF52 · SAM-BA',
-    cardDetail: 'Nano 33 BLE / Sense Rev2 stock bootloader (BOSSA)',
+    cardDetail: 'Nano 33 BLE / Sense Rev2',
     link: 'serial',
     linkLabel: 'Web Serial',
     bounds: {
@@ -174,8 +174,8 @@ const TARGETS: Record<TargetId, TargetDef> = {
     defaultBaseAddress: 0x0001_0000,
     addressHint: 'Nano 33 BLE application offset is 0x10000. The bootloader below this address is protected from writes.',
     verifyMode: 'none',
-    flashNote: 'The Arduino SAM-BA bootloader has no read-back command, so verification is skipped. Reset sends K# and the board starts the new application.',
-    helpSummary: 'Nano 33 BLE / Sense Rev2 bootloader guide',
+    flashNote: 'SAM-BA has no read-back, so verification is skipped.',
+    helpSummary: 'Bootloader guide',
     helpHtml: `
       <p><strong>Enter the bootloader</strong></p>
       <ul>

@@ -245,10 +245,10 @@ function applyTargetUi(target: TargetDef): void {
 
   if (target.verifyMode === 'always') {
     el.optVerify.checked = true;
-    el.optVerifyText.textContent = 'Verify after writing (always on for this target)';
+    el.optVerifyText.textContent = 'Verify after writing (always)';
   } else if (target.verifyMode === 'none') {
     el.optVerify.checked = false;
-    el.optVerifyText.textContent = 'Verify after writing (not supported by SAM-BA)';
+    el.optVerifyText.textContent = 'Verify after writing (unsupported)';
   } else {
     el.optVerify.checked = true;
     el.optVerifyText.textContent = 'Verify after writing';

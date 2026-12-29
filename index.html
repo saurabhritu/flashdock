@@ -68,7 +68,6 @@
         </a>
 
         <div class="header-tools">
-          <span class="header-note">No install · nothing leaves your machine</span>
           <button
             type="button"
             id="theme-toggle"
@@ -119,7 +118,6 @@
             <span class="step-index" aria-hidden="true">०१</span>
             <div>
               <h2 id="target-heading">Choose target</h2>
-              <p class="card-sub">Pick the bootloader your board speaks over USB — FlashDock selects the right protocol.</p>
             </div>
           </header>
 
@@ -129,7 +127,7 @@
                 <span class="target-title">ESP32</span>
                 <span class="target-link">Web Serial</span>
               </span>
-              <span class="target-detail">ROM bootloader · ESP32, S2, S3, C3, C6, H2, P4</span>
+              <span class="target-detail">ESP32, S2, S3, C3, C6, H2, P4</span>
               <span class="target-badge" data-target-badge>Checking…</span>
             </button>
 
@@ -138,7 +136,7 @@
                 <span class="target-title">STM32 · USB DFU</span>
                 <span class="target-link">WebUSB</span>
               </span>
-              <span class="target-detail">DfuSe / DFU 1.1 system bootloader</span>
+              <span class="target-detail">DfuSe / DFU 1.1</span>
               <span class="target-badge" data-target-badge>Checking…</span>
             </button>
 
@@ -147,7 +145,7 @@
                 <span class="target-title">STM32 · UART</span>
                 <span class="target-link">Web Serial</span>
               </span>
-              <span class="target-detail">AN3155 ROM bootloader · USART1 · 8E1</span>
+              <span class="target-detail">AN3155 · USART1 · 8E1</span>
               <span class="target-badge" data-target-badge>Checking…</span>
             </button>
 
@@ -156,7 +154,7 @@
                 <span class="target-title">nRF52 · SAM-BA</span>
                 <span class="target-link">Web Serial</span>
               </span>
-              <span class="target-detail">Nano 33 BLE / Sense Rev2 Arduino bootloader</span>
+              <span class="target-detail">Nano 33 BLE / Sense Rev2</span>
               <span class="target-badge" data-target-badge>Checking…</span>
             </button>
           </div>
@@ -164,7 +162,7 @@
           <div class="target-options">
             <div class="option-panel" data-target-options="esp32">
               <div class="field field-inline">
-                <label for="esp-baud">Upload baud rate</label>
+                <label for="esp-baud">Baud rate</label>
                 <select id="esp-baud">
                   <option value="921600" selected>921600</option>
                   <option value="460800">460800</option>
@@ -174,20 +172,20 @@
               </div>
               <label class="check" for="esp-erase-all">
                 <input type="checkbox" id="esp-erase-all" />
-                <span>Erase entire flash first <em>removes NVS &amp; stored data</em></span>
+                <span>Erase entire flash <em>— clears NVS &amp; stored data</em></span>
               </label>
             </div>
 
             <div class="option-panel" data-target-options="stm32-dfu" hidden>
               <label class="check" for="dfu-unfiltered">
                 <input type="checkbox" id="dfu-unfiltered" />
-                <span>Allow non-ST USB VID <em>for custom DFU bootloaders</em></span>
+                <span>Allow non-ST USB VID <em>for custom bootloaders</em></span>
               </label>
             </div>
 
             <div class="option-panel" data-target-options="stm32-serial" hidden>
               <div class="field field-inline">
-                <label for="serial-baud">Bootloader baud (8E1)</label>
+                <label for="serial-baud">Baud rate (8E1)</label>
                 <select id="serial-baud">
                   <option value="57600">57600</option>
                   <option value="115200" selected>115200</option>
@@ -197,14 +195,14 @@
               </div>
               <label class="check" for="serial-autoboot">
                 <input type="checkbox" id="serial-autoboot" />
-                <span>Auto-boot via DTR/RTS <em>DTR→NRST, RTS→BOOT0</em></span>
+                <span>Auto-boot via DTR/RTS <em>— DTR→NRST, RTS→BOOT0</em></span>
               </label>
             </div>
 
             <div class="option-panel" data-target-options="nrf-samba" hidden>
-              <p class="option-note">Fixed at 230400 baud, 8N1 — the Arduino SAM-BA bootloader rate.</p>
+              <p class="option-note">Fixed at 230400 baud, 8N1.</p>
               <button type="button" id="btn-1200-touch" class="btn btn-secondary btn-small">
-                1200-bps touch to enter bootloader
+                1200-bps touch
               </button>
             </div>
           </div>
@@ -247,7 +245,6 @@
             <span class="step-index" aria-hidden="true">०２</span>
             <div>
               <h2 id="firmware-heading">Load firmware</h2>
-              <p class="card-sub">Drop a file anywhere on the page, browse, or fetch it from a URL.</p>
             </div>
           </header>
 
@@ -265,7 +262,7 @@
               <path d="M4.5 15.5v2.7c0 1 .8 1.8 1.8 1.8h11.4c1 0 1.8-.8 1.8-1.8v-2.7" />
             </svg>
             <p class="drop-title">Drop <code>.bin</code> or <code>.hex</code> here</p>
-            <p class="drop-sub">or <span class="link-look">browse files</span> — the image is read locally and never uploaded</p>
+            <p class="drop-sub">or <span class="link-look">browse files</span> — never uploaded</p>
           </div>
 
           <div class="url-row">
@@ -295,7 +292,7 @@
               </dl>
             </div>
             <div class="field field-addr">
-              <label for="fw-base-addr">Base address <span class="hint">— for .bin files</span></label>
+              <label for="fw-base-addr">Base address</label>
               <input
                 type="text"
                 id="fw-base-addr"
@@ -317,7 +314,6 @@
             <span class="step-index" aria-hidden="true">०३</span>
             <div>
               <h2 id="flash-heading">Flash</h2>
-              <p class="card-sub">Write the image, verify it, and restart the board.</p>
             </div>
           </header>
 
@@ -384,11 +380,8 @@
             />
           </svg>
           <p>
-            FlashDock is a static page: firmware is read in your browser and written straight to the
-            board. No backend, no accounts, no telemetry.
-          </p>
-          <p>
-            Needs Chrome, Edge or Opera over <code>https://</code> or <code>http://localhost</code>.
+            Static page · firmware never leaves your browser · Chrome, Edge or Opera over
+            <code>https://</code> or <code>http://localhost</code>.
           </p>
           <p class="footer-sign">
             <span class="footer-namaste">नमस्ते</span>
