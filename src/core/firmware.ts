@@ -344,6 +344,18 @@ function extractFilenameFromResponse(url: string, response: Response): string {
   return '';
 }
 
+/** GitHub release assets redirect to a CDN that sends no CORS headers. */
+export function isGitHubReleaseUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    if (parsed.hostname !== 'github.com' && parsed.hostname !== 'www.github.com') return false;
+    return /^\/[^/]+\/[^/]+\/releases\/(?:latest\/)?download\//.test(parsed.pathname);
+  } catch {
+    return false;
+  }
+}
+
 export interface FetchedFirmwareFile {
   buffer: ArrayBuffer;
   filename: string;
@@ -370,6 +382,11 @@ export async function fetchFirmwareFile(
   } catch (err) {
     if (err instanceof DOMException && err.name === 'TimeoutError') {
       throw new Error(`Timed out downloading firmware from ${url}.`);
+    }
+    if (isGitHubReleaseUrl(url)) {
+      throw new Error(
+        `GitHub release downloads can't be fetched from the browser (CORS). Download the file from GitHub and drop it here instead.`,
+      );
     }
     const detail = err instanceof Error ? err.message : String(err);
     throw new Error(

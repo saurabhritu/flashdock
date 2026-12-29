@@ -5,6 +5,7 @@ import {
   fetchFirmwareFile,
   formatHexAddress,
   GENERIC_BOUNDS,
+  isGitHubReleaseUrl,
   loadFirmwareFromFile,
   looksLikeIntelHex,
   MAX_FIRMWARE_BYTES,
@@ -316,6 +317,31 @@ describe('firmware URL sourcing', () => {
     await expect(fetchFirmwareFile('https://example.com/fw.bin')).rejects.toThrow(
       /CORS headers.*download the file and drop it here instead/i,
     );
+  });
+
+  it('gives a specific CORS message for GitHub release asset URLs', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    await expect(
+      fetchFirmwareFile(
+        'https://github.com/saurabhritu/radar_wifi_csi/releases/download/v1.2.0/radar_wifi_csi-merged.bin',
+      ),
+    ).rejects.toThrow(/GitHub release downloads can't be fetched from the browser \(CORS\)/i);
+    await expect(
+      fetchFirmwareFile('https://github.com/owner/repo/releases/latest/download/fw.bin'),
+    ).rejects.toThrow(/GitHub release downloads/i);
+    await expect(fetchFirmwareFile('https://github.com/owner/repo/raw/main/fw.bin')).rejects.toThrow(
+      /CORS headers/i,
+    );
+  });
+
+  it('detects only GitHub release download URLs', () => {
+    expect(isGitHubReleaseUrl('https://github.com/a/b/releases/download/v1/fw.bin')).toBe(true);
+    expect(isGitHubReleaseUrl('https://www.github.com/a/b/releases/download/v1/fw.bin')).toBe(true);
+    expect(isGitHubReleaseUrl('https://github.com/a/b/releases/latest/download/fw.bin')).toBe(true);
+    expect(isGitHubReleaseUrl('https://github.com/a/b/releases/tag/v1')).toBe(false);
+    expect(isGitHubReleaseUrl('https://raw.githubusercontent.com/a/b/main/fw.bin')).toBe(false);
+    expect(isGitHubReleaseUrl('https://example.com/a/b/releases/download/v1/fw.bin')).toBe(false);
+    expect(isGitHubReleaseUrl('not a url')).toBe(false);
   });
 
   it('rejects oversized downloads', async () => {
