@@ -106,6 +106,8 @@ const el = {
   metaMap: byId<HTMLElement>('meta-map'),
 
   dropZone: byId<HTMLDivElement>('drop-zone'),
+  fwMeta: byId<HTMLDivElement>('fw-meta'),
+  btnFwClear: byId<HTMLButtonElement>('fw-clear'),
   fwFile: byId<HTMLInputElement>('fw-file'),
   fwUrl: byId<HTMLInputElement>('fw-url'),
   btnFetch: byId<HTMLButtonElement>('btn-fetch'),
@@ -407,6 +409,25 @@ async function loadFile(file: File): Promise<void> {
   state.source = { buffer, name: file.name };
   state.sourceFormat = null;
   await reparseFirmware('load');
+}
+
+function clearFirmware(): void {
+  if (state.isBusy || state.monitorActive) return;
+  const prev = state.source;
+  const target = getTarget(state.targetId);
+
+  state.source = null;
+  state.sourceFormat = null;
+  state.firmware = null;
+
+  if (prev?.url && el.fwUrl.value.trim() === prev.url) el.fwUrl.value = '';
+  el.fwBaseAddr.value = formatHexAddress(target.defaultBaseAddress);
+  setBaseHintError(null);
+  clearBanner();
+  resetProgressBars();
+  updateFirmwareUi(null);
+  if (prev) log(`Removed ${prev.name} — no firmware loaded.`);
+  el.dropZone.focus();
 }
 
 async function fetchFromUrl(rawUrl: string, displayName?: string): Promise<void> {
@@ -906,6 +927,7 @@ function syncUiLocks(): void {
   el.dropZone.classList.toggle('is-disabled', locked);
   el.dropZone.setAttribute('aria-disabled', String(locked));
   el.dropZone.tabIndex = locked ? -1 : 0;
+  el.btnFwClear.disabled = locked;
   el.fwUrl.disabled = locked;
   el.btnFetch.disabled = locked;
   el.btnFetch.textContent = state.isFetching ? 'Fetching…' : 'Fetch URL';
@@ -983,6 +1005,8 @@ function wireEvents(): void {
     if (file) void loadFile(file);
   });
 
+  el.btnFwClear.addEventListener('click', clearFirmware);
+
   el.dropZone.addEventListener('click', (e) => {
     if (e.target === el.fwFile) return;
     if (state.isBusy || state.monitorActive) return;
@@ -1001,11 +1025,13 @@ function wireEvents(): void {
     dragDepth = 0;
     document.body.classList.remove('is-dragging');
     el.dropZone.classList.remove('drag-over');
+    el.fwMeta.classList.remove('drag-over');
   };
   const showDrag = (): void => {
     if (state.isBusy || state.monitorActive) return;
     document.body.classList.add('is-dragging');
     el.dropZone.classList.add('drag-over');
+    el.fwMeta.classList.add('drag-over');
   };
 
   window.addEventListener('dragenter', (e) => {

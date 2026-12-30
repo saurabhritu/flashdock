@@ -266,7 +266,7 @@
         </section>
 
         <!-- ───────────── 02 · Firmware ───────────── -->
-        <section class="card" aria-labelledby="firmware-heading">
+        <section class="card firmware-card" aria-labelledby="firmware-heading">
           <header class="card-head">
             <span class="step-index" aria-hidden="true">०２</span>
             <div>
@@ -305,7 +305,18 @@
             <button type="button" id="btn-fetch" class="btn btn-secondary">Fetch URL</button>
           </div>
 
-          <div class="fw-meta">
+          <div class="fw-meta" id="fw-meta">
+            <button
+              type="button"
+              id="fw-clear"
+              class="fw-clear"
+              aria-label="Remove firmware"
+              title="Remove firmware"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
             <div class="fw-summary-wrap">
               <span class="field-label">Image</span>
               <div id="fw-summary" class="fw-summary" aria-live="polite" data-state="empty">No firmware loaded</div>
@@ -470,18 +481,6 @@
         </section>
       </aside>
     </main>
-
-    <div class="drop-veil" aria-hidden="true">
-      <div class="drop-veil-inner">
-        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 15V4" />
-          <path d="M7.5 8.2 12 3.7l4.5 4.5" />
-          <path d="M4.5 15.5v2.7c0 1 .8 1.8 1.8 1.8h11.4c1 0 1.8-.8 1.8-1.8v-2.7" />
-        </svg>
-        <span>Drop firmware to load</span>
-        <span class="drop-veil-sub">.bin or .hex</span>
-      </div>
-    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

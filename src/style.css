@@ -1022,13 +1022,37 @@ input::placeholder {
   transition:
     border-color 0.15s ease,
     background 0.15s ease,
+    box-shadow 0.15s ease,
     opacity 0.15s ease;
 }
 
-.drop-zone:hover,
-.drop-zone.drag-over {
+/* Once an image is loaded the drop zone gives way to the firmware info card;
+   dropping anywhere on the page still replaces the image. */
+.firmware-card:has(#fw-summary[data-state='loaded']) .drop-zone {
+  display: none;
+}
+
+.drop-zone:hover {
   border-color: var(--accent);
   background: var(--hover-surface);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.drop-zone.drag-over {
+  border-style: solid;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-input));
+  box-shadow:
+    0 0 0 4px var(--ring),
+    0 14px 30px -22px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.drop-zone.drag-over .drop-icon {
+  transform: translateY(-2px);
+}
+
+.drop-zone.drag-over .link-look {
+  color: var(--accent-strong);
 }
 
 .drop-zone.is-disabled {
@@ -1041,6 +1065,7 @@ input::placeholder {
   height: 24px;
   color: var(--accent);
   margin-bottom: 4px;
+  transition: transform 0.15s ease;
 }
 
 .drop-title {
@@ -1095,12 +1120,27 @@ input::placeholder {
 
 /* Image details stay out of the way until a file is loaded or rejected. */
 .fw-meta {
+  position: relative;
   margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-subtle);
+  padding: 16px 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-elevated);
   display: flex;
   flex-direction: column;
   gap: 14px;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* Dragging while an image is loaded highlights the info card, since the drop
+   zone is hidden and a drop here replaces the current image. */
+.fw-meta.drag-over:has(#fw-summary[data-state='loaded']) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-elevated));
+  box-shadow: 0 0 0 4px var(--ring);
 }
 
 .fw-meta:has(#fw-summary[data-state='empty']) {
@@ -1109,6 +1149,48 @@ input::placeholder {
 
 .fw-meta:has(#fw-base-addr:disabled) .field-addr {
   display: none;
+}
+
+.fw-clear {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 1;
+  display: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.fw-meta:has(#fw-summary[data-state='loaded']) .fw-clear,
+.fw-meta:has(#fw-summary[data-state='error']) .fw-clear {
+  display: inline-grid;
+}
+
+.fw-clear:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.fw-clear:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fw-clear:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 .fw-summary-wrap {
@@ -1133,6 +1215,7 @@ input::placeholder {
 }
 
 .fw-summary {
+  padding-right: 32px;
   font-size: 0.92rem;
   font-weight: 600;
   line-height: 1.4;
@@ -1639,82 +1722,6 @@ progress[data-tone='success']::-moz-progress-bar {
   background: rgba(8, 12, 16, 0.76);
 }
 
-/* ── Drag & drop veil ─────────────────────────────────────────────────── */
-
-.drop-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: color-mix(in srgb, var(--bg-canvas) 80%, transparent);
-  backdrop-filter: blur(5px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.14s ease,
-    visibility 0.14s ease;
-}
-
-body.is-dragging .drop-veil {
-  opacity: 1;
-  visibility: visible;
-}
-
-.drop-veil-inner {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 40px 50px 38px;
-  border: 1px solid var(--accent);
-  border-radius: 12px;
-  background: var(--bg-surface);
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  box-shadow: var(--shadow-veil);
-  text-align: center;
-  overflow: hidden;
-}
-
-.drop-veil-inner::before,
-.drop-veil-inner::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 10px;
-  background-color: var(--plate);
-  background-image: var(--blockprint);
-  background-repeat: repeat-x;
-  background-size: auto 100%;
-}
-
-.drop-veil-inner::before {
-  top: 0;
-}
-
-.drop-veil-inner::after {
-  bottom: 0;
-}
-
-.drop-veil-inner svg {
-  margin-bottom: 4px;
-}
-
-.drop-veil-sub {
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--gold);
-}
-
 /* ── Responsive ───────────────────────────────────────────────────────── */
 
 @media (max-width: 1100px) {
@@ -1818,11 +1825,6 @@ body.is-dragging .drop-veil {
 
   .console-head {
     flex-wrap: wrap;
-  }
-
-  .drop-veil-inner {
-    padding: 36px 26px 34px;
-    font-size: 1.15rem;
   }
 }
 

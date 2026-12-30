@@ -66,7 +66,8 @@ npm run typecheck   # tsc --noEmit
 
 1. **Drag & drop** a file anywhere on the page.
 2. Click **browse files** (or the drop zone) to use the file picker.
-3. Paste a URL into the URL field and press **Fetch URL**. The fetch happens in your browser, so the server must send `Access-Control-Allow-Origin` (for example `raw.githubusercontent.com` does). If it is blocked, download the file and drop it instead. A `name=` query parameter or the `Content-Disposition` filename is preferred over the URL basename, and an extension is inferred from the content when missing.
+3. A loaded image shows in a bordered info card; once it loads the drop zone hides and a **×** button on the card clears the image and brings the drop zone back. Dropping another file anywhere still replaces it.
+4. Paste a URL into the URL field and press **Fetch URL**. The fetch happens in your browser, so the server must send `Access-Control-Allow-Origin` (for example `raw.githubusercontent.com` does). If it is blocked, download the file and drop it instead. A `name=` query parameter or the `Content-Disposition` filename is preferred over the URL basename, and an extension is inferred from the content when missing.
 
 ### Deep links
 
