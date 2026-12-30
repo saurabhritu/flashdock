@@ -194,7 +194,7 @@ const TARGETS: Record<TargetId, TargetDef> = {
     connectHints: [
       {
         pattern: /did not identify as an arduino sam-ba|timeout/i,
-        hint: 'Double-tap the reset button on the Nano 33 BLE (the LED should pulse), then connect and pick the bootloader serial port. The port exposed by a running sketch does not speak SAM-BA.',
+        hint: 'Double-tap the reset button on the Nano 33 BLE / Sense Rev2 (the LED should pulse), then connect again and pick the bootloader serial port. A port exposed by a running sketch prints sketch output and does not speak SAM-BA.',
       },
     ],
   },

@@ -289,6 +289,36 @@ describe('nRF52 Arduino SAM-BA transport', () => {
     expect(transport.getPort()).toBeNull();
   });
 
+  it('explains how to enter bootloader mode when the port only streams sketch output', async () => {
+    const chatter = new TextEncoder().encode('telemetry 1057/864,417,175 with app_ble3_5s2_');
+    let pulls = 0;
+    const readable = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls += 1;
+        controller.enqueue(chatter);
+      },
+    });
+    const writable = new WritableStream<Uint8Array>({ write() {} });
+    const port = {
+      readable,
+      writable,
+      open: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn().mockResolvedValue(undefined),
+      setSignals: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.stubGlobal('navigator', { serial: { requestPort: vi.fn().mockResolvedValue(port) } });
+    const transport = new NrfSambaTransport();
+    const logs: string[] = [];
+
+    await expect(transport.connect((m) => logs.push(m))).rejects.toThrow(
+      /did not identify as an Arduino SAM-BA bootloader.*double-tap/i,
+    );
+    expect(pulls).toBeGreaterThan(1);
+    expect(port.close).toHaveBeenCalled();
+    expect(transport.getPort()).toBeNull();
+    expect(logs.some((l) => /handshake failed.*exceeded 512 bytes/i.test(l))).toBe(true);
+  });
+
   it('requires the write-buffer feature (Y) in the bootloader feature list', async () => {
     const emulator = new MockSambaBootloader({
       version: 'Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXZ]\0',

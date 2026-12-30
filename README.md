@@ -162,7 +162,7 @@ src/
     theme.ts                  Light/dark theme persistence
   vendor/
     dfu.js, dfuse.js          Vendored WebDFU modules (+ TypeScript declarations)
-  __tests__/                  Vitest suites (59 tests)
+  __tests__/                  Vitest suites (60 tests)
 ```
 
 The README banner lives in `docs/banner.png`. The 1280×640 `docs/social-preview.png` is used as the site's `og:image`/`twitter:image` (served from `public/social-preview.png`) and can be uploaded under GitHub **Settings → General → Social preview** so shared repository links show it too.

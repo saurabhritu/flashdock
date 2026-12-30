@@ -25,6 +25,9 @@ const REPLY_TIMEOUT_MS = 2000;
 const WRITE_TIMEOUT_MS = 8000;
 const MAX_REPLY_BYTES = 512;
 
+const NOT_IN_BOOTLOADER =
+  'The port did not identify as an Arduino SAM-BA bootloader. Double-tap the reset button on the Nano 33 BLE / Sense Rev2 (the on-board LED should pulse), then connect again and choose the bootloader serial port. A running sketch prints its own serial output instead of SAM-BA replies.';
+
 function hex8(value: number): string {
   return (value >>> 0).toString(16).toUpperCase().padStart(8, '0');
 }
@@ -92,8 +95,18 @@ export class NrfSambaTransport implements FlashTransport {
     this.writer = port.writable.getWriter();
 
     try {
+      // Discard anything queued while the port was opening (e.g. sketch output).
+      this.reader.clear();
+
       // Version + feature string: "Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXYZ]"
-      const version = await this.commandString('V#', 'bootloader version (V#)');
+      let version: string;
+      try {
+        version = await this.commandString('V#', 'bootloader version (V#)');
+      } catch (err) {
+        const detail = err instanceof Error ? err.message : String(err);
+        onLog(`Bootloader handshake failed on this port: ${detail}`);
+        throw new Error(NOT_IN_BOOTLOADER);
+      }
       onLog(`Bootloader: ${version}`);
 
       const featureMatch = version.match(/\[Arduino:([A-Za-z]+)\]/);
