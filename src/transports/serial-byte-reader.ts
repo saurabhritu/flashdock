@@ -29,6 +29,7 @@ export class SerialByteReader {
   private waiter: ByteWaiter | null = null;
   private closed = false;
   private streamError: Error | null = null;
+  private receivedChunks = 0;
   private pumpDone: Promise<void>;
 
   constructor(readable: ReadableStream<Uint8Array>) {
@@ -46,6 +47,7 @@ export class SerialByteReader {
           break;
         }
         if (value && value.byteLength > 0) {
+          this.receivedChunks += 1;
           for (let i = 0; i < value.byteLength; i++) {
             this.buffer.push(value[i]);
           }
@@ -113,6 +115,31 @@ export class SerialByteReader {
   }
 
   clear(): void {
+    this.buffer.length = 0;
+  }
+
+  /**
+   * Discards buffered bytes and any bytes that keep arriving until the line has
+   * been quiet for `quietMs` (capped at `maxMs`). Some bootloaders (notably the
+   * Nano 33 BLE SAM-BA firmware) send stray bytes right after the NUL that ends
+   * a V#/I# reply; draining them keeps later fixed-length replies aligned.
+   */
+  async drainUntilQuiet(quietMs: number = 25, maxMs: number = 250): Promise<void> {
+    this.buffer.length = 0;
+    if (this.closed) return;
+    const start = Date.now();
+    let lastChunks = this.receivedChunks;
+    let quietSince = start;
+    while (!this.closed && Date.now() - start < maxMs) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      if (this.receivedChunks !== lastChunks) {
+        lastChunks = this.receivedChunks;
+        this.buffer.length = 0;
+        quietSince = Date.now();
+      } else if (Date.now() - quietSince >= quietMs) {
+        break;
+      }
+    }
     this.buffer.length = 0;
   }
 

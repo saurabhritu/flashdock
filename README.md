@@ -113,6 +113,7 @@ Unknown targets, unparseable addresses and failed downloads are reported as warn
 - Double-tap the reset button — the on-board LED pulses and an *Arduino Bootloader* serial port appears. The **1200-bps touch** button can also reset a running sketch into the bootloader if it implements the 1200-bps handler.
 - Export an `app-only` image linked at `0x10000` (Arduino IDE: *Sketch → Export Compiled Binary*). Do **not** use merged bootloader/SoftDevice/UF2 images.
 - Segments must start on 4096-byte boundaries; the final page is zero-padded. Verification is skipped (the bootloader has no read-back), and reset sends `K#`.
+- The stock firmware appends a stray byte after the NUL in its `V#`/`I#` replies and treats `Y<offset>,<len>#` offsets as relative to `0x10000`; the transport drains and adjusts both.
 - Only the stock Arduino BOSSA/SAM-BA bootloader is supported — Adafruit/nRF Connect Secure DFU or UF2 bootloaders need other tools.
 
 ## Serial monitor
@@ -162,7 +163,7 @@ src/
     theme.ts                  Light/dark theme persistence
   vendor/
     dfu.js, dfuse.js          Vendored WebDFU modules (+ TypeScript declarations)
-  __tests__/                  Vitest suites (60 tests)
+  __tests__/                  Vitest suites (61 tests)
 ```
 
 The README banner lives in `docs/banner.png`. The 1280×640 `docs/social-preview.png` is used as the site's `og:image`/`twitter:image` (served from `public/social-preview.png`) and can be uploaded under GitHub **Settings → General → Social preview** so shared repository links show it too.

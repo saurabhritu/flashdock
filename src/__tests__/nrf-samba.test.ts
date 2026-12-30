@@ -10,6 +10,8 @@ const FLASH_SIZE = 0x0003_0000; // 3 pages * 64 pages worth of headroom for test
 interface MockOptions {
   version?: string;
   chip?: string;
+  /** Set false to emulate a bootloader build without the stray byte after NUL replies. */
+  trailingByte?: boolean;
 }
 
 /**
@@ -50,6 +52,15 @@ class MockSambaBootloader {
     this.controller.enqueue(new TextEncoder().encode(text));
   }
 
+  /**
+   * Stock firmware sends "<text>\n\r\0" plus one stray byte (the first char of
+   * the next string literal: "n" after V#, "X" after I#). See nrf-samba-transport.ts.
+   */
+  private emitNulReply(text: string, strayByte: string): void {
+    const stray = this.opts.trailingByte === false ? '' : strayByte;
+    this.emit(`${text}\n\r\0${stray}`);
+  }
+
   private onWrite(chunk: Uint8Array): void {
     let i = 0;
     while (i < chunk.byteLength) {
@@ -75,13 +86,14 @@ class MockSambaBootloader {
   private handleCommand(line: string): void {
     this.commands.push(line);
     if (line === 'V#') {
-      this.emit(
-        this.opts.version ?? 'Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXYZ]\0',
+      this.emitNulReply(
+        this.opts.version ?? 'Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXYZ]',
+        'n',
       );
       return;
     }
     if (line === 'I#') {
-      this.emit(`${this.opts.chip ?? 'nRF52840-QIAA'}\0`);
+      this.emitNulReply(this.opts.chip ?? 'nRF52840-QIAA', 'X');
       return;
     }
     if (line === 'N#') {
@@ -110,12 +122,14 @@ class MockSambaBootloader {
         this.emit('Y\n\r');
         return;
       }
-      const offset = address - FLASH_BASE;
-      if (offset < 0 || offset + length > this.memory.byteLength) {
+      // The real bootloader adds the 0x10000 application base itself, so the
+      // address in Y<addr>,<len># is an offset relative to that base.
+      const offset = address;
+      if (offset + length > this.memory.byteLength) {
         throw new Error(`Emulator: Y${y[1]},${y[2]}# writes outside its emulated flash.`);
       }
       this.memory.set(this.committedBuffer.subarray(0, length), offset);
-      this.pageWrites.push({ address, length });
+      this.pageWrites.push({ address: FLASH_BASE + offset, length });
       this.emit('Y\n\r');
       return;
     }
@@ -202,10 +216,10 @@ describe('nRF52 Arduino SAM-BA transport', () => {
       'N#',
       'S00000000,00001000#',
       'Y00000000,0#',
-      'Y00010000,00001000#',
+      'Y00000000,00001000#',
       'S00000000,00001000#',
       'Y00000000,0#',
-      'Y00011000,00001000#',
+      'Y00001000,00001000#',
       'K#',
     ]);
     expect(emulator.pageWrites).toEqual([
@@ -274,13 +288,38 @@ describe('nRF52 Arduino SAM-BA transport', () => {
         () => undefined,
       ),
     ).rejects.toThrow(/not page-aligned/i);
+    await expect(
+      transport.flash(
+        [{ address: 0, data: new Uint8Array(64) }],
+        { verify: false, reboot: false },
+        () => undefined,
+        () => undefined,
+      ),
+    ).rejects.toThrow(/below it/i);
     // Nothing but the two identification commands reached the bootloader.
     expect(emulator.commands).toEqual(['V#', 'I#']);
     await transport.disconnect();
   });
 
+  it('also accepts bootloader replies without the stray byte after the NUL', async () => {
+    const emulator = new MockSambaBootloader({ trailingByte: false });
+    installMockPort(emulator);
+    const transport = new NrfSambaTransport();
+    const info = await transport.connect(() => undefined);
+    expect(info.label).toBe('nRF52840-QIAA · Arduino SAM-BA bootloader');
+
+    await transport.flash(
+      [{ address: APP_BASE, data: new Uint8Array(4096).fill(0xa5) }],
+      { verify: false, reboot: true },
+      () => undefined,
+      () => undefined,
+    );
+    expect(emulator.resetCount).toBe(1);
+    expect(Array.from(emulator.memory.subarray(0, 4096))).toEqual(new Array(4096).fill(0xa5));
+  });
+
   it('rejects serial ports that are not an Arduino SAM-BA bootloader and closes them', async () => {
-    const emulator = new MockSambaBootloader({ version: 'Some other device\0' });
+    const emulator = new MockSambaBootloader({ version: 'Some other device' });
     const port = installMockPort(emulator);
     const transport = new NrfSambaTransport();
 
@@ -321,7 +360,7 @@ describe('nRF52 Arduino SAM-BA transport', () => {
 
   it('requires the write-buffer feature (Y) in the bootloader feature list', async () => {
     const emulator = new MockSambaBootloader({
-      version: 'Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXZ]\0',
+      version: 'Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXZ]',
     });
     installMockPort(emulator);
     const transport = new NrfSambaTransport();

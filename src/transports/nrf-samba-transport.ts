@@ -40,14 +40,20 @@ function calcPercent(done: number, total: number): number {
 /**
  * Flashes nRF52840 boards running the Arduino SAM-BA (BOSSA) bootloader over Web Serial.
  *
- * Protocol notes (matches Arduino's bossac nRF fork as used by the Nano 33 BLE):
- *   V#                               -> "Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXYZ]"
- *   I#                               -> chip name, e.g. "nRF52840-QIAA"
+ * Protocol notes (verified against the stock Nano 33 BLE bootloader firmware):
+ *   V#                               -> "Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXYZ]\n\r\0" + stray byte
+ *   I#                               -> chip name + "\n\r\0" + stray byte, e.g. "nRF52840-QIAA\n\r\0X"
  *   N#                               -> "\n\r"           (begin write session)
  *   S<buf>,<len># + <len raw bytes>  -> no reply         (load write buffer)
- *   Y<buf>,0#                        -> "Y\n\r"          (commit buffer)
- *   Y<addr>,<len>#                   -> "Y\n\r"          (write buffer to flash)
+ *   Y<buf>,0#                        -> "Y\n\r"          (select buffer offset)
+ *   Y<offset>,<len>#                 -> "Y\n\r"          (write buffer to flash at 0x10000 + offset)
  *   K#                               -> no reply         (reset into application)
+ *
+ * Note the bootloader adds the 0x00010000 application base itself, so Y addresses
+ * are offsets relative to the app base (0 for the first page), not absolute flash
+ * addresses. Its V# and I# replies also include one stray byte after the NUL
+ * terminator ("n" and "X" respectively), which must be drained before sending
+ * the next command.
  */
 export class NrfSambaTransport implements FlashTransport {
   private port: SerialPort | null = null;
@@ -155,7 +161,12 @@ export class NrfSambaTransport implements FlashTransport {
       throw new Error('No firmware segments to flash.');
     }
     for (const seg of segments) {
-      if (seg.address % NRFSAMBA.PAGE_SIZE !== 0) {
+      if (seg.address < NRFSAMBA.APP_BASE) {
+        throw new Error(
+          `SAM-BA only writes the application region starting at ${formatHexAddress(NRFSAMBA.APP_BASE)}: segment ${formatHexAddress(seg.address)} is below it. Link the application at 0x00010000 (Nano 33 BLE app offset) and try again.`,
+        );
+      }
+      if ((seg.address - NRFSAMBA.APP_BASE) % NRFSAMBA.PAGE_SIZE !== 0) {
         throw new Error(
           `SAM-BA writes whole ${NRFSAMBA.PAGE_SIZE}-byte pages: segment ${formatHexAddress(seg.address)} is not page-aligned. Link the application at 0x00010000 (Nano 33 BLE app offset) and export a .bin or Intel HEX starting on a 4096-byte boundary.`,
         );
@@ -178,6 +189,8 @@ export class NrfSambaTransport implements FlashTransport {
     });
 
     // Begin write session: N# -> "\n\r"
+    // Drop any stale input first so a fixed-length reply stays in sync.
+    this.reader.clear();
     await this.writeAscii('N#');
     await this.expectAscii('\n\r', 'start write session (N#)');
 
@@ -195,7 +208,9 @@ export class NrfSambaTransport implements FlashTransport {
         await this.writeRaw(page);
         await this.writeAscii(`Y${hex8(NRFSAMBA.BUFFER_ADDR)},0#`);
         await this.expectAscii('Y\n\r', `commit write buffer (Y${hex8(NRFSAMBA.BUFFER_ADDR)},0#)`);
-        await this.writeAscii(`Y${hex8(pageAddress)},${hex8(NRFSAMBA.PAGE_SIZE)}#`);
+        // The bootloader adds APP_BASE (0x10000) itself, so send the app-relative page offset.
+        const flashOffset = pageAddress - NRFSAMBA.APP_BASE;
+        await this.writeAscii(`Y${hex8(flashOffset)},${hex8(NRFSAMBA.PAGE_SIZE)}#`);
         await this.expectAscii('Y\n\r', `write page @ ${formatHexAddress(pageAddress)}`);
 
         offset += chunkLen;
@@ -231,6 +246,9 @@ export class NrfSambaTransport implements FlashTransport {
   private async commandString(command: string, context: string): Promise<string> {
     await this.writeAscii(command);
     const bytes = await this.reader!.readUntilByte(0x00, MAX_REPLY_BYTES, REPLY_TIMEOUT_MS, context);
+    // The stock bootloader appends one stray byte after the NUL terminator
+    // (e.g. "n" after V#, "X" after I#); discard it before the next command.
+    await this.reader!.drainUntilQuiet();
     return new TextDecoder('utf-8', { fatal: false })
       .decode(bytes)
       .replace(/[\r\n]+$/, '');
